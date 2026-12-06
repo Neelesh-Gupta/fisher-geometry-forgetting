@@ -1,0 +1,21 @@
+flowchart LR
+    F["<b>Exact Fisher projection</b><br/>top-k eigenvectors of F<br/>g ← (I − U U<sup>T</sup>) g<br/>stores k × P"]
+    O["<b>OGD</b><br/>stored output gradients<br/>span the range of F<br/>stores k × P"]
+    K["<b>K-FAC view</b><br/>F<sub>ℓ</sub> ≈ A<sub>ℓ</sub> ⊗ G<sub>ℓ</sub><br/>eigenvectors a<sub>i</sub> ⊗ g<sub>j</sub>"]
+    G["<b>GPM / AlphaEdit</b><br/>protect every a<sub>i</sub> with large<br/>eigenvalue of A<sub>ℓ</sub> = E[a a<sup>T</sup>]<br/>stores d<sub>in</sub> × k per layer"]
+
+    F -->|"keep every stored<br/>gradient direction"| O
+    F -->|"factorise each<br/>layer's block"| K
+    K ==>|"drop G<sub>ℓ</sub>, protect<br/>all output directions"| G
+
+    NF["This post: 211 directions<br/>Task A 0.915"]
+    NG["This post: 95,842 directions<br/>Task A 0.958"]
+    F -.- NF
+    G -.- NG
+
+    classDef process fill:#e5dbff,stroke:#5f3dc4,color:#1a1a1a
+    classDef output fill:#c5f6fa,stroke:#0c8599,color:#1a1a1a
+    classDef meta fill:#e7f5ff,stroke:#1971c2,color:#1a1a1a
+    class F,O,K process
+    class G output
+    class NF,NG meta

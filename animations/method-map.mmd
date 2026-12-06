@@ -1,0 +1,43 @@
+%%{init: {"flowchart": {"wrappingWidth": 320, "nodeSpacing": 40, "rankSpacing": 50}}}%%
+flowchart TB
+    root["Task A knowledge to protect"]
+
+    subgraph soft["Soft penalties: change the loss"]
+        direction TB
+        ewc["<b>Diagonal EWC</b><br/>λ/2 Σ F_ii (θ_i − θ*_i)²<br/>stores 2P numbers"]
+        kfac["<b>K-FAC Laplace</b><br/>F_ℓ ≈ A_ℓ ⊗ G_ℓ<br/>stores d_in² + d_out² per layer"]
+        softfail["Fails: tilted curvature,<br/>non-local damage"]
+        ewc -->|"keep within-layer<br/>correlations"| kfac
+        kfac --> softfail
+    end
+
+    subgraph hard["Hard projection: change the update"]
+        direction TB
+        ogd["<b>OGD</b> (parameter space)<br/>g ← (I − V Vᵀ) g<br/>stores k × P"]
+        gpm["<b>GPM / AlphaEdit</b> (activation space)<br/>ΔW ← ΔW (I − U Uᵀ)<br/>stores d_in × k per layer<br/>U spans the top of A_ℓ = E[a aᵀ]"]
+        hardfail["Fails: subspace budget<br/>runs out"]
+        ogd -->|"move to<br/>activation space"| gpm
+        gpm --> hardfail
+    end
+
+    subgraph rehearse["Rehearsal: change the data"]
+        direction TB
+        replay["<b>Experience replay</b><br/>stores raw old examples<br/>rehearses the old boundary"]
+        replayfail["Fails: storage,<br/>privacy"]
+        replay --> replayfail
+    end
+
+    root --> soft
+    root --> hard
+    root --> rehearse
+
+    classDef input fill:#d3f9d8,stroke:#2f9e44,color:#1a1a1a
+    classDef process fill:#e5dbff,stroke:#5f3dc4,color:#1a1a1a
+    classDef decision fill:#ffe3e3,stroke:#c92a2a,color:#1a1a1a
+    classDef output fill:#c5f6fa,stroke:#0c8599,color:#1a1a1a
+    classDef storage fill:#fff4e6,stroke:#e67700,color:#1a1a1a
+    class root input
+    class ewc,kfac process
+    class ogd,gpm output
+    class replay storage
+    class softfail,hardfail,replayfail decision

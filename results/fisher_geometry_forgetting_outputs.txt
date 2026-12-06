@@ -1,0 +1,87 @@
+== part 1
+torch 2.13.0+cpu | train (10000, 784) | test (10000, 784)
+
+== part 2
+parameters: 268,800
+after Task A : Task A acc 0.958
+after Task B : Task A acc 0.778 | Task B acc 0.957
+relative step ||dtheta|| / ||theta_A|| = 0.769
+
+== part 3
+g.dtheta = -0.0178 | dtheta^T H dtheta = 0.85 | dtheta^T F dtheta = 0.82
+    t  measured dL_A  measured KL  1/2 t^2 F-form
+ 0.02       -0.00010      0.00016         0.00016
+ 0.05        0.00056      0.00096         0.00103
+ 0.10        0.00354      0.00380         0.00412
+ 0.20        0.01641      0.01549         0.01649
+ 0.50        0.10900      0.10456         0.10306
+ 1.00        0.50088      0.49256         0.41224
+
+== part 4
+            checkpoint train acc  tr(F_emp)/tr(F_true)  corr(log diag)
+      early (15 steps)     0.582                 0.953           0.961
+        Task A optimum     0.986                 0.488           0.963
+memorised (100 epochs)     1.000                 0.001           0.971
+
+== part 5
+Fisher: 268,800 parameters; top-k eigen-directions holding x% of trace(F)
+  50% of trace in top 12 directions
+  90% of trace in top 73 directions
+  99% of trace in top 251 directions
+  layer 1 input: 254 of 784 directions hold 99% of Task A activation energy
+  layer 2 input: 118 of 256 directions hold 99% of Task A activation energy
+  layer 3 input:  61 of 256 directions hold 99% of Task A activation energy
+
+== part 6
+full Fisher H_A =
+ [[ 50.5 -49.5]
+ [-49.5  50.5]] 
+diag(H_A) = [50.5 50.5] <- the diagonal looks perfectly round
+                    method  L_A (forgetting)     L_B
+                 plain SGD            27.250   0.000
+  diagonal EWC (lam=0.026)             5.093   0.806
+   full-Fisher EWC (lam=1)             0.565   0.808
+     null-space projection             2.250   0.250
+
+== part 7
+lambda = 1,000 | sum diag F_true = 15.765 | sum diag F_emp = 7.823
+                method  Task A acc  Task B acc
+             plain SGD       0.778       0.957
+      EWC, true Fisher       0.957       0.953
+ EWC, empirical Fisher       0.956       0.957
+
+== part 8
+Fisher from 300 images: k = 65 directions hold 90% of tr(F), 211 hold 99% | max |U U^T - I| = 1.4e-06
+                      method  dtheta^T F dtheta  Task A acc  Task B acc
+                   plain SGD              0.824       0.778       0.957
+     Fisher projection, k=65              0.159       0.872       0.956
+    Fisher projection, k=211              0.073       0.915       0.957
+
+== part 9
+layer 1: k=254/784 | ||dW U||/||dW||  SGD 0.573  projected 1.0e-06 | Task A output change 0.034
+layer 2: k=118/256 | ||dW U||/||dW||  SGD 0.808  projected 1.9e-06 | Task A output change 0.034
+layer 3: k= 61/256 | ||dW U||/||dW||  SGD 0.751  projected 2.1e-06 | Task A output change 0.010
+                method  Task A acc  Task B acc  average
+             plain SGD       0.778       0.957    0.868
+      EWC, true Fisher       0.957       0.953    0.955
+ EWC, empirical Fisher       0.956       0.957    0.956
+ null-space projection       0.958       0.956    0.957
+
+== part 10
+after Task A: digits 0-4 acc 0.985
+                method  0-4 acc  5-9 acc  all 10
+             plain SGD    0.000    0.948   0.461
+      EWC, true Fisher    0.241    0.964   0.592
+ null-space projection    0.857    0.896   0.876
+   replay (102 stored)    0.646    0.955   0.796
+
+== part 11
+task free L1 free L2 free L3 | GPM new GPM task1 | SGD new SGD task1
+   1     530     143     196 |   0.956     0.956 |   0.956     0.956
+   2     347     112     161 |   0.954     0.956 |   0.953     0.859
+   3     226      90     138 |   0.951     0.955 |   0.953     0.658
+   4     147      73     120 |   0.942     0.955 |   0.951     0.517
+   5      93      58     105 |   0.933     0.954 |   0.947     0.498
+   6      62      45      91 |   0.920     0.953 |   0.952     0.400
+   7      44      35      77 |   0.903     0.951 |   0.952     0.341
+   8      32      28      61 |   0.888     0.953 |   0.949     0.296
